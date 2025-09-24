@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.ui.Modifier
-import br.com.ada.howmuchtip.components.TopHeader
+import br.com.ada.howmuchtip.components.MainContent
 import br.com.ada.howmuchtip.ui.theme.HowMuchTipTheme
 
 class MainActivity : ComponentActivity() {
@@ -18,7 +18,7 @@ class MainActivity : ComponentActivity() {
         setContent {
             HowMuchTipTheme {
                 Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    TopHeader(
+                    MainContent(
                         modifier = Modifier.padding(innerPadding)
                     )
                 }

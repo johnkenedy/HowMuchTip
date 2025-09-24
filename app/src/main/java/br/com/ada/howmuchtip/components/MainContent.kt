@@ -6,19 +6,27 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
 @Preview
 @Composable
-fun MainContent() {
+fun MainContent(modifier: Modifier = Modifier) {
+    val totalBillState = remember { mutableStateOf("") }
+    val validState = remember(totalBillState.value) {
+        totalBillState.value.trim().isNotEmpty()
+    }
+    val keyboardController = LocalSoftwareKeyboardController.current
     Surface(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth(),
         shape = RoundedCornerShape(corner = CornerSize(6.dp)),
         border = BorderStroke(width = 1.dp, color = Color.LightGray)
@@ -26,10 +34,19 @@ fun MainContent() {
         Column(
             modifier = Modifier.padding(5.dp)
         ) {
-            Text("Hello World")
-            Text("Hello World")
-            Text("Hello World")
-            Text("Hello World")
+            BillInputField(
+                valueState = totalBillState,
+                modifier = Modifier.fillMaxWidth(),
+                label = "Enter Bill",
+                enabled = true,
+                isSingleLine = true,
+                onAction = KeyboardActions {
+                    if (!validState) return@KeyboardActions
+                    //TODO - onValueChange
+
+                    keyboardController?.hide()
+                }
+            )
         }
     }
 }
