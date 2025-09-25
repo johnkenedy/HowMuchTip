@@ -1,5 +1,6 @@
 package br.com.ada.howmuchtip.components
 
+import android.util.Log
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -20,6 +21,18 @@ import androidx.compose.ui.unit.dp
 @Preview
 @Composable
 fun MainContent(modifier: Modifier = Modifier) {
+   BillForm(
+       modifier = modifier
+   ) { tipAmount ->
+       Log.d("TAGGG", "Tip amount: ${tipAmount.toInt() * 0.3}")
+   }
+}
+
+@Composable
+fun BillForm(
+    modifier: Modifier = Modifier,
+    onValChange: (String) -> Unit = {}
+) {
     val totalBillState = remember { mutableStateOf("") }
     val validState = remember(totalBillState.value) {
         totalBillState.value.trim().isNotEmpty()
@@ -27,7 +40,8 @@ fun MainContent(modifier: Modifier = Modifier) {
     val keyboardController = LocalSoftwareKeyboardController.current
     Surface(
         modifier = modifier
-            .fillMaxWidth(),
+            .fillMaxWidth()
+            .padding(10.dp),
         shape = RoundedCornerShape(corner = CornerSize(6.dp)),
         border = BorderStroke(width = 1.dp, color = Color.LightGray)
     ) {
@@ -42,7 +56,7 @@ fun MainContent(modifier: Modifier = Modifier) {
                 isSingleLine = true,
                 onAction = KeyboardActions {
                     if (!validState) return@KeyboardActions
-                    //TODO - onValueChange
+                    onValChange(totalBillState.value.trim())
 
                     keyboardController?.hide()
                 }
