@@ -28,6 +28,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -61,6 +62,8 @@ fun BillForm(
     }
     val keyboardController = LocalSoftwareKeyboardController.current
     val sliderPositionState = remember { mutableFloatStateOf(0f) }
+    val splitByState = remember { mutableIntStateOf(1) }
+    val tipPercentage = (sliderPositionState.floatValue * 100).toInt()
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -108,12 +111,14 @@ fun BillForm(
                     RoundIconButton(
                         imageVector = Icons.Default.Remove,
                         onClick = {
-                            Log.d("TAGGG", "Minus pressed")
+                            if (splitByState.intValue > 1) {
+                                splitByState.intValue --
+                            }
                         }
                     )
 
                     Text(
-                        text = "1",
+                        text = "${splitByState.intValue}",
                         modifier = Modifier
                             .align(Alignment.CenterVertically)
                             .padding(horizontal = 9.dp)
@@ -122,7 +127,9 @@ fun BillForm(
                     RoundIconButton(
                         imageVector = Icons.Default.Add,
                         onClick = {
-                            Log.d("TAGGG", "Plus pressed")
+                            if (splitByState.intValue < 10) {
+                                splitByState.intValue ++
+                            }
                         }
                     )
                 }
@@ -152,7 +159,7 @@ fun BillForm(
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text("30%")
+                Text("$tipPercentage%")
                 Spacer(modifier = Modifier.height(10.dp))
                 Slider(
                     value = sliderPositionState.floatValue,
