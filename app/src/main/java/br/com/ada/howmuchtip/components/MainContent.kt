@@ -1,13 +1,19 @@
 package br.com.ada.howmuchtip.components
 
 import android.util.Log
+import android.widget.Space
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -15,14 +21,20 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ModifierLocalBeyondBoundsLayout
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -37,6 +49,7 @@ fun MainContent(modifier: Modifier = Modifier) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun BillForm(
     modifier: Modifier = Modifier,
@@ -47,6 +60,7 @@ fun BillForm(
         totalBillState.value.trim().isNotEmpty()
     }
     val keyboardController = LocalSoftwareKeyboardController.current
+    val sliderPositionState = remember { mutableFloatStateOf(0f) }
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -72,39 +86,107 @@ fun BillForm(
                 }
             )
 
-            if (validState) {
+
+            Row(
+                modifier =
+                    Modifier
+                        .padding(10.dp)
+                        .fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = "Split",
+                    modifier = Modifier
+                        .padding(15.dp)
+                        .align(alignment = Alignment.CenterVertically)
+                )
+                Spacer(modifier = Modifier.width(120.dp))
                 Row(
-                    modifier = Modifier.padding(10.dp),
-                    horizontalArrangement = Arrangement.Start
+                    modifier = Modifier.padding(horizontal = 3.dp),
+                    horizontalArrangement = Arrangement.End
                 ) {
-                    Text(text = "Split")
-                    Spacer(modifier = Modifier.width(120.dp))
-                    Row(
-                        modifier = Modifier.padding(horizontal = 3.dp),
-                        horizontalArrangement = Arrangement.End
-                    ) {
-                        RoundIconButton(
-                            imageVector = Icons.Default.Remove,
-                            onClick = {
-                                Log.d("TAGGG", "Minus pressed")
-                            }
-                        )
+                    RoundIconButton(
+                        imageVector = Icons.Default.Remove,
+                        onClick = {
+                            Log.d("TAGGG", "Minus pressed")
+                        }
+                    )
 
-                        Text(
-                            text = "1",
+                    Text(
+                        text = "1",
+                        modifier = Modifier
+                            .align(Alignment.CenterVertically)
+                            .padding(horizontal = 9.dp)
+                    )
+
+                    RoundIconButton(
+                        imageVector = Icons.Default.Add,
+                        onClick = {
+                            Log.d("TAGGG", "Plus pressed")
+                        }
+                    )
+                }
+
+            }
+            Row(
+                modifier = Modifier
+                    .padding(horizontal = 10.dp)
+                    .fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = "Tip",
+                    modifier = Modifier
+                        .padding(15.dp)
+                )
+                Text(
+                    text = "$30.0",
+                    modifier = Modifier
+                        .padding(15.dp)
+                )
+            }
+            Column(
+                modifier = Modifier
+                    .padding(10.dp)
+                    .fillMaxWidth(),
+                verticalArrangement = Arrangement.Center,
+                horizontalAlignment = Alignment.CenterHorizontally
+            ) {
+                Text("30%")
+                Spacer(modifier = Modifier.height(10.dp))
+                Slider(
+                    value = sliderPositionState.floatValue,
+                    onValueChange = {
+                        sliderPositionState.floatValue = it
+                        Log.d("TAGGG", "Slider position: $it")
+                    },
+                    modifier = Modifier
+                        .padding(start = 10.dp)
+                        .fillMaxWidth(),
+                    steps = 10,
+                    thumb = {
+                        Box(
                             modifier = Modifier
-                                .align(Alignment.CenterVertically)
-                                .padding(horizontal = 9.dp)
-                        )
-
-                        RoundIconButton(
-                            imageVector = Icons.Default.Add,
-                            onClick = {
-                                Log.d("TAGGG", "Plus pressed")
-                            }
+                                .size(20.dp)
+                                .shadow(
+                                    elevation = 2.dp,
+                                    shape = RoundedCornerShape(CornerSize(4.dp))
+                                )
+                                .background(
+                                    color = MaterialTheme.colorScheme.primary,
+                                    shape = RoundedCornerShape(CornerSize(4.dp))
+                                )
+                                .border(
+                                    width = 1.dp,
+                                    color = MaterialTheme.colorScheme.onPrimary.copy(
+                                        alpha = 0.5f
+                                    ),
+                                    shape = RoundedCornerShape(CornerSize(4.dp))
+                                )
                         )
                     }
-                }
+
+                )
             }
         }
     }
