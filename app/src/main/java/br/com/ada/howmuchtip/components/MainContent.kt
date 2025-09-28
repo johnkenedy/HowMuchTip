@@ -27,6 +27,8 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableDoubleState
+import androidx.compose.runtime.MutableIntState
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -40,13 +42,21 @@ import androidx.compose.ui.layout.ModifierLocalBeyondBoundsLayout
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import br.com.ada.howmuchtip.util.calculateTotalPerPerson
 import br.com.ada.howmuchtip.util.calculateTotalTip
 
 @Preview
 @Composable
 fun MainContent(modifier: Modifier = Modifier) {
+    val splitByState = remember { mutableIntStateOf(1) }
+    val tipAmountState = remember { mutableDoubleStateOf(0.0) }
+    val totalPerPersonState = remember { mutableDoubleStateOf(0.0) }
+
     BillForm(
-        modifier = modifier
+        modifier = modifier,
+        splitByState = splitByState,
+        tipAmountState = tipAmountState,
+        totalPerPersonState = totalPerPersonState
     ) { tipAmount ->
         Log.d("TAGGG", "Tip amount: ${tipAmount.toInt() * 0.3}")
     }
@@ -56,6 +66,9 @@ fun MainContent(modifier: Modifier = Modifier) {
 @Composable
 fun BillForm(
     modifier: Modifier = Modifier,
+    splitByState: MutableIntState,
+    tipAmountState: MutableDoubleState,
+    totalPerPersonState: MutableDoubleState,
     onValChange: (String) -> Unit = {}
 ) {
     val totalBillState = remember { mutableStateOf("") }
@@ -64,9 +77,8 @@ fun BillForm(
     }
     val keyboardController = LocalSoftwareKeyboardController.current
     val sliderPositionState = remember { mutableFloatStateOf(0f) }
-    val splitByState = remember { mutableIntStateOf(1) }
     val tipPercentage = (sliderPositionState.floatValue * 100).toInt()
-    val tipAmountState = remember { mutableDoubleStateOf(0.0) }
+
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -77,7 +89,9 @@ fun BillForm(
         Column(
             modifier = Modifier.padding(5.dp)
         ) {
-            TopHeader()
+            TopHeader(
+                totalPerPerson = totalPerPersonState.doubleValue
+            )
             BillInputField(
                 valueState = totalBillState,
                 modifier = Modifier.fillMaxWidth(),
@@ -91,115 +105,132 @@ fun BillForm(
                     keyboardController?.hide()
                 }
             )
-
-
-            Row(
-                modifier =
-                    Modifier
-                        .padding(10.dp)
-                        .fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = "Split",
-                    modifier = Modifier
-                        .padding(15.dp)
-                        .align(alignment = Alignment.CenterVertically)
-                )
-                Spacer(modifier = Modifier.width(120.dp))
+            if (validState) {
                 Row(
-                    modifier = Modifier.padding(horizontal = 3.dp),
-                    horizontalArrangement = Arrangement.End
+                    modifier =
+                        Modifier
+                            .padding(10.dp)
+                            .fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    RoundIconButton(
-                        imageVector = Icons.Default.Remove,
-                        onClick = {
-                            if (splitByState.intValue > 1) {
-                                splitByState.intValue --
-                            }
-                        }
-                    )
-
                     Text(
-                        text = "${splitByState.intValue}",
+                        text = "Split",
                         modifier = Modifier
-                            .align(Alignment.CenterVertically)
-                            .padding(horizontal = 9.dp)
+                            .padding(15.dp)
+                            .align(alignment = Alignment.CenterVertically)
                     )
-
-                    RoundIconButton(
-                        imageVector = Icons.Default.Add,
-                        onClick = {
-                            if (splitByState.intValue < 10) {
-                                splitByState.intValue ++
+                    Spacer(modifier = Modifier.width(120.dp))
+                    Row(
+                        modifier = Modifier.padding(horizontal = 3.dp),
+                        horizontalArrangement = Arrangement.End
+                    ) {
+                        RoundIconButton(
+                            imageVector = Icons.Default.Remove,
+                            onClick = {
+                                if (splitByState.intValue > 1) {
+                                    splitByState.intValue--
+                                    totalPerPersonState.doubleValue = calculateTotalPerPerson(
+                                        totalBill = totalBillState.value.toDouble(),
+                                        splitBy = splitByState.intValue,
+                                        tipPercentage = tipPercentage
+                                    )
+                                }
                             }
-                        }
-                    )
-                }
-
-            }
-            Row(
-                modifier = Modifier
-                    .padding(horizontal = 10.dp)
-                    .fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    text = "Tip",
-                    modifier = Modifier
-                        .padding(15.dp)
-                )
-                Text(
-                    text = "$${tipAmountState.doubleValue}",
-                    modifier = Modifier
-                        .padding(15.dp)
-                )
-            }
-            Column(
-                modifier = Modifier
-                    .padding(10.dp)
-                    .fillMaxWidth(),
-                verticalArrangement = Arrangement.Center,
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Text("$tipPercentage%")
-                Spacer(modifier = Modifier.height(10.dp))
-                Slider(
-                    value = sliderPositionState.floatValue,
-                    onValueChange = {
-                        sliderPositionState.floatValue = it
-                        tipAmountState.doubleValue = calculateTotalTip(
-                            totalBill = totalBillState.value.toDouble(),
-                            tipPercentage = tipPercentage
                         )
 
-                    },
-                    modifier = Modifier
-                        .padding(start = 10.dp)
-                        .fillMaxWidth(),
-                    thumb = {
-                        Box(
+                        Text(
+                            text = "${splitByState.intValue}",
                             modifier = Modifier
-                                .size(20.dp)
-                                .shadow(
-                                    elevation = 2.dp,
-                                    shape = RoundedCornerShape(CornerSize(4.dp))
-                                )
-                                .background(
-                                    color = MaterialTheme.colorScheme.primary,
-                                    shape = RoundedCornerShape(CornerSize(4.dp))
-                                )
-                                .border(
-                                    width = 1.dp,
-                                    color = MaterialTheme.colorScheme.onPrimary.copy(
-                                        alpha = 0.5f
-                                    ),
-                                    shape = RoundedCornerShape(CornerSize(4.dp))
-                                )
+                                .align(Alignment.CenterVertically)
+                                .padding(horizontal = 9.dp)
+                        )
+
+                        RoundIconButton(
+                            imageVector = Icons.Default.Add,
+                            onClick = {
+                                if (splitByState.intValue < 30) {
+                                    splitByState.intValue++
+                                    totalPerPersonState.doubleValue = calculateTotalPerPerson(
+                                        totalBill = totalBillState.value.toDouble(),
+                                        splitBy = splitByState.intValue,
+                                        tipPercentage = tipPercentage
+                                    )
+                                }
+                            }
                         )
                     }
 
-                )
+                }
+                Row(
+                    modifier = Modifier
+                        .padding(horizontal = 10.dp)
+                        .fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "Tip",
+                        modifier = Modifier
+                            .padding(15.dp)
+                    )
+                    Text(
+                        text = "$${tipAmountState.doubleValue}",
+                        modifier = Modifier
+                            .padding(15.dp)
+                    )
+                }
+                Column(
+                    modifier = Modifier
+                        .padding(10.dp)
+                        .fillMaxWidth(),
+                    verticalArrangement = Arrangement.Center,
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text("$tipPercentage%")
+                    Spacer(modifier = Modifier.height(10.dp))
+                    Slider(
+                        value = sliderPositionState.floatValue,
+                        onValueChange = {
+                            sliderPositionState.floatValue = it
+                            tipAmountState.doubleValue = calculateTotalTip(
+                                totalBill = totalBillState.value.toDouble(),
+                                tipPercentage = tipPercentage
+                            )
+                            totalPerPersonState.doubleValue = calculateTotalPerPerson(
+                                totalBill = totalBillState.value.toDouble(),
+                                splitBy = splitByState.intValue,
+                                tipPercentage = tipPercentage
+                            )
+
+                        },
+                        modifier = Modifier
+                            .padding(start = 10.dp)
+                            .fillMaxWidth(),
+                        thumb = {
+                            Box(
+                                modifier = Modifier
+                                    .size(20.dp)
+                                    .shadow(
+                                        elevation = 2.dp,
+                                        shape = RoundedCornerShape(CornerSize(4.dp))
+                                    )
+                                    .background(
+                                        color = MaterialTheme.colorScheme.primary,
+                                        shape = RoundedCornerShape(CornerSize(4.dp))
+                                    )
+                                    .border(
+                                        width = 1.dp,
+                                        color = MaterialTheme.colorScheme.onPrimary.copy(
+                                            alpha = 0.5f
+                                        ),
+                                        shape = RoundedCornerShape(CornerSize(4.dp))
+                                    )
+                            )
+                        }
+
+                    )
+                }
+            } else {
+                Box {}
             }
         }
     }

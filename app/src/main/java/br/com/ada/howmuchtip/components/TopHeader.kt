@@ -22,7 +22,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun TopHeader(
     modifier: Modifier = Modifier,
-    totalPerPerson: Double = 150.0,
+    totalPerPerson: Double = 0.0,
     elevation: Dp = 4.dp
 ) {
     Surface(
