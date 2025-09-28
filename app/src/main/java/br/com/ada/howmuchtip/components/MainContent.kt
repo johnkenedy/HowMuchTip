@@ -27,6 +27,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -39,6 +40,7 @@ import androidx.compose.ui.layout.ModifierLocalBeyondBoundsLayout
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import br.com.ada.howmuchtip.util.calculateTotalTip
 
 @Preview
 @Composable
@@ -64,6 +66,7 @@ fun BillForm(
     val sliderPositionState = remember { mutableFloatStateOf(0f) }
     val splitByState = remember { mutableIntStateOf(1) }
     val tipPercentage = (sliderPositionState.floatValue * 100).toInt()
+    val tipAmountState = remember { mutableDoubleStateOf(0.0) }
     Surface(
         modifier = modifier
             .fillMaxWidth()
@@ -147,7 +150,7 @@ fun BillForm(
                         .padding(15.dp)
                 )
                 Text(
-                    text = "$30.0",
+                    text = "$${tipAmountState.doubleValue}",
                     modifier = Modifier
                         .padding(15.dp)
                 )
@@ -165,12 +168,15 @@ fun BillForm(
                     value = sliderPositionState.floatValue,
                     onValueChange = {
                         sliderPositionState.floatValue = it
-                        Log.d("TAGGG", "Slider position: $it")
+                        tipAmountState.doubleValue = calculateTotalTip(
+                            totalBill = totalBillState.value.toDouble(),
+                            tipPercentage = tipPercentage
+                        )
+
                     },
                     modifier = Modifier
                         .padding(start = 10.dp)
                         .fillMaxWidth(),
-                    steps = 10,
                     thumb = {
                         Box(
                             modifier = Modifier
